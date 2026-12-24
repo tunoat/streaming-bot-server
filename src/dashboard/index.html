@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stream Bot • ศูนย์ควบคุม</title>
+    <link rel="stylesheet" href="/assets/app.css" />
+    <script defer src="/assets/icons.js"></script>
+    <script defer src="/assets/socket.js"></script>
+    <script defer src="/assets/app.js"></script>
+  </head>
+  <body>
+    <section id="auth" hidden>
+      <form id="signin" class="panel">
+        <div class="logo">
+          <b><i data-lucide="bot"></i></b>Stream Bot
+        </div>
+        <h1>เข้าสู่ศูนย์ควบคุม</h1>
+        <p>สำหรับเจ้าหน้าที่บนเครื่องนี้</p>
+        <label
+          >รหัสผ่านเจ้าหน้าที่<input
+            name="password"
+            required
+            type="password"
+            autocomplete="current-password"
+            maxlength="128"
+        /></label>
+        <button class="primary">เข้าสู่ระบบ<i data-lucide="arrow-right"></i></button>
+        <p class="hint">ดูรหัสผ่านในโฟลเดอร์ Bot Server ด้วยคำสั่ง <code>npm.cmd run show-access</code></p>
+      </form>
+    </section>
+    <div id="shell" hidden>
+      <aside>
+        <div class="logo">
+          <b><i data-lucide="bot"></i></b>Stream Bot
+        </div>
+        <span class="group">เมนูหลัก</span>
+        <nav id="nav"></nav>
+        <div class="bottom">
+          <div class="node">
+            <i data-lucide="server"></i>
+            <div><b id="bot"></b><small id="socketState">กำลังเชื่อมต่อ</small></div>
+          </div>
+          <button id="logout"><i data-lucide="log-out"></i>ออกจากระบบ</button>
+        </div>
+      </aside>
+      <div id="shade"></div>
+      <div class="workspace">
+        <header>
+          <button id="menu" class="icon" aria-label="เมนู"><i data-lucide="menu"></i></button>
+          <div class="crumb">
+            <i data-lucide="panels-top-left"></i> ศูนย์ควบคุม <i data-lucide="chevron-right"></i>
+            <b id="crumb"></b>
+          </div>
+          <span class="mock"><i data-lucide="monitor"></i> ในเครื่อง</span>
+          <div class="avatar"><i data-lucide="user-round"></i></div>
+          <b class="staff">เจ้าหน้าที่</b>
+        </header>
+        <main>
+          <div class="top">
+            <div>
+              <h1 id="title">ภาพรวม</h1>
+              <p id="subtitle"></p>
+            </div>
+            <div class="actions">
+              <button id="test"><i data-lucide="chrome"></i>ทดสอบเปิด Chrome</button>
+              <button id="bind" class="primary"><i data-lucide="plus"></i>Bind Account ด้วยบอท</button>
+            </div>
+          </div>
+          <div id="content"></div>
+        </main>
+      </div>
+    </div>
+    <dialog id="formDialog">
+      <form id="bindForm">
+        <div class="row">
+          <h2>Bind Account ด้วยบอท</h2>
+          <button type="button" data-close class="icon" aria-label="ปิด"><i data-lucide="x"></i></button>
+        </div>
+        <label
+          >ผู้ให้บริการ (Provider)
+          <select name="provider" id="provider">
+            <option value="NETFLIX">Netflix · เข้าสู่ระบบเอง</option>
+            <option value="MOCK">MOCK · ทดสอบด้วยบอท</option>
+          </select>
+        </label>
+        <p class="manual-note" id="providerHint"></p>
+        <label
+          >รหัสอ้างอิงบัญชี (Account reference)
+          <input name="reference" required maxlength="64" autocomplete="off" />
+        </label>
+        <label for="bindEmail" id="emailTitle">อีเมลบัญชี</label>
+        <div class="manual-email">
+          <input type="email" name="email" id="bindEmail" autocomplete="off" maxlength="254" />
+          <button type="button" id="copyEmail" title="คัดลอกอีเมล" aria-label="คัดลอกอีเมล">
+            <i data-lucide="copy"></i>
+          </button>
+        </div>
+        <small id="emailHelp"></small>
+        <div class="actions end">
+          <button type="button" data-close>ยกเลิก</button
+          ><button class="primary" id="start"><i data-lucide="play"></i>เริ่มงาน</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="manualEmail">
+      <form id="manualEmailForm">
+        <div class="row">
+          <h2>กรอกอีเมลอัตโนมัติ</h2>
+          <button type="button" data-close class="icon" aria-label="ปิด"><i data-lucide="x"></i></button>
+        </div>
+        <h3 id="manualEmailName"></h3>
+        <p class="manual-note">
+          เมื่อกดเปิดอีกครั้ง บอทจะกรอกเฉพาะอีเมลในช่องว่างบนหน้าเข้าสู่ระบบ Netflix แล้วรอให้คุณกดดำเนินการต่อ
+        </p>
+        <label
+          >อีเมลที่เก็บในเครื่อง<input type="email" name="email" maxlength="254" autocomplete="off"
+        /></label>
+        <small>เว้นว่างแล้วกดบันทึกเพื่อปิดการกรอกอัตโนมัติ</small>
+        <div class="actions end">
+          <button data-close type="button">ยกเลิก</button>
+          <button id="saveManualEmail" class="primary">บันทึกอีเมล</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="confirmManual">
+      <form id="confirmManualForm">
+        <div class="row">
+          <h2>ยืนยันการเข้าสู่ระบบ Netflix</h2>
+          <button type="button" data-close class="icon" aria-label="ปิด"><i data-lucide="x"></i></button>
+        </div>
+        <p id="confirmReference"></p>
+        <p class="manual-note">
+          ตรวจว่าเข้า Netflix ได้ด้วยบัญชีที่ต้องการแล้ว ระบบจะบันทึกตามคำยืนยันของคุณ โดยไม่อ่านข้อมูลจากหน้า Netflix
+        </p>
+        <label
+          >อีเมลสำหรับระบุบัญชีในเครื่อง (ไม่บังคับ)<input
+            name="email"
+            type="email"
+            autocomplete="off"
+            maxlength="254"
+        /></label>
+        <div class="actions end">
+          <button type="button" data-close>กลับ</button
+          ><button class="primary" id="confirmSignedIn">ยืนยันว่าเข้าแล้ว</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="detail">
+      <div class="row">
+        <h2>รายละเอียดงาน</h2>
+        <button data-close class="icon" aria-label="ปิด"><i data-lucide="x"></i></button>
+      </div>
+      <div id="timeline"></div>
+    </dialog>
+    <div id="notice" role="status" popover="manual"></div>
+  </body>
+</html>

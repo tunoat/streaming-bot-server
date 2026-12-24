@@ -1,0 +1,48 @@
+import { it, expect, vi } from 'vitest'
+import { chromium } from 'playwright'
+import { fixture } from '../support.js'
+it('offers a Netflix handoff, waits for an explicit human confirmation and reopens the same profile', async () => {
+  const f = await fixture()
+  const launch = vi.spyOn(f.netflix, 'launch').mockResolvedValue()
+  const browser = await chromium.launch({ executablePath: f.browsers.executable, headless: true })
+  try {
+    const page = await browser.newPage({ viewport: { width: 1366, height: 850 } })
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    page.setDefaultTimeout(7000)
+    await page.goto(f.config.origin + '/dashboard')
+    await page.locator('[name=password]').fill(f.a.password)
+    await page.locator('#signin button').click()
+    await page.locator('#bind').click()
+    expect(await page.locator('#provider').inputValue()).toBe('NETFLIX')
+    expect(await page.locator('#bindEmail').inputValue()).toBe('')
+    await page.screenshot({ path: 'test-results/netflix-form.png' })
+    await page.locator('#start').click()
+    await page.locator('[data-action=nf-confirm]').waitFor()
+    expect(launch.mock.calls[0]![1].at(-1)).toBe('https://www.netflix.com/login')
+    expect(f.db.manual.list(f.a.storeId)[0]?.status).toBe('PENDING')
+    await page.reload()
+    await page.locator('[data-action=nf-confirm]').waitFor()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.screenshot({ path: 'test-results/netflix-pending.png' })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    await page.locator('[data-action=nf-email]').click()
+    await page.locator('#manualEmailForm input').fill('operator@domain.test')
+    await page.locator('#saveManualEmail').click()
+    await page.locator('.netflix-row').getByText('operator@domain.test', { exact: true }).waitFor()
+    await page.locator('[data-action=nf-confirm]').click()
+    await page.locator('#confirmManualForm [name=email]').fill('operator@domain.test')
+    await page.locator('#confirmSignedIn').click()
+    await page.locator('#confirmManual').waitFor({ state: 'hidden' })
+    await page.locator('#nav [data-id="2"].active').waitFor({ state: 'attached' })
+    await page.getByText('เจ้าหน้าที่ยืนยันแล้ว', { exact: true }).waitFor()
+    await page.getByText('operator@domain.test', { exact: true }).waitFor()
+    await page.locator('[data-action=nf-reopen]').click()
+    await vi.waitFor(() => expect(launch).toHaveBeenCalledTimes(2))
+    expect(launch.mock.calls[1]![1][0]).toBe(launch.mock.calls[0]![1][0])
+    expect(errors).toEqual([])
+  } finally {
+    await browser.close()
+    await f.finish()
+  }
+})

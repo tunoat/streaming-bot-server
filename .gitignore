@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+profiles/
+logs/
+data/
+*.sqlite*
+*.db*
+*.log
+*.pem
+*.key
+coverage/
+test-results/
+playwright-report/
+.vite/
+*.tsbuildinfo
+.DS_Store
+
+# Local distribution archives
+*.zip

@@ -1,0 +1,51 @@
+{
+  "name": "streaming-bot-server",
+  "version": "1.0.0",
+  "description": "Standalone streaming mock browser and job server",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "stop": "node scripts/stop.mjs",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "test": "vitest run tests/unit tests/integration",
+    "test:e2e": "vitest run tests/e2e",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "lint": "eslint src tests scripts",
+    "format": "prettier --write src tests scripts",
+    "show-access": "node scripts/show-access.mjs",
+    "dashboard": "node scripts/open-dashboard.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fastify/cookie": "11.1.6",
+    "@fastify/rate-limit": "10.3.0",
+    "fastify": "5.12.10",
+    "lucide": "0.577.0",
+    "pino": "10.4.0",
+    "playwright": "1.66.1",
+    "socket.io": "4.8.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@apidevtools/swagger-parser": "12.1.0",
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "socket.io-client": "4.8.4",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "4.1.12",
+    "yaml": "2.9.1"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=26.0.0"
+  }
+}
